@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MRX Platform</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Tahoma,sans-serif;background:#050810;color:#f0f4ff;min-height:100vh}
+#loading{position:fixed;top:0;left:0;width:100%;height:100%;background:#050810;display:flex;align-items:center;justify-content:center;z-index:9999}
+#loading.h{display:none}
+.ld{text-align:center}.ld h1{font-size:3rem;background:linear-gradient(135deg,#4f6ef7,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:p 1.5s infinite}
+@keyframes p{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(.96)}}
+.ld p{color:#8899bb;margin-top:8px}.ldBar{width:200px;height:3px;background:#1a2744;border-radius:2px;margin-top:20px;overflow:hidden}.ldBar div{height:100%;background:linear-gradient(90deg,#4f6ef7,#8b5cf6);animation:lb 1.5s ease-in-out infinite}
+@keyframes lb{0%{width:0;margin-left:0}50%{width:60%;margin-left:20%}100%{width:0;margin-left:100%}}
+.auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;position:relative;overflow:hidden}
+.authBg{position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle at 30% 40%,rgba(79,110,247,.15),transparent 50%),radial-gradient(circle at 70% 60%,rgba(139,92,246,.1),transparent 50%);animation:bg 20s ease-in-out infinite}
+@keyframes bg{0%,100%{transform:translate(0)}50%{transform:translate(-2%,-2%)}}
+.authBox{background:#111a2e;border:1px solid #1a2744;border-radius:16px;padding:40px;width:100%;max-width:440px;position:relative;z-index:1;animation:su .5s ease}
+@keyframes su{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.authBox h1{font-size:2.5rem;text-align:center;background:linear-gradient(135deg,#4f6ef7,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px}
+.authBox>p{text-align:center;color:#8899bb;font-size:.9rem;margin-bottom:24px}
+.tabs{display:flex;gap:4px;background:#0d1525;border-radius:12px;padding:4px;margin-bottom:24px}
+.tab{flex:1;padding:10px;border:none;background:transparent;color:#8899bb;border-radius:8px;cursor:pointer;font-size:.95rem;font-weight:600;transition:all .3s}
+.tab.active{background:#4f6ef7;color:#fff}
+.fg{margin-bottom:16px}.fg label{display:block;margin-bottom:6px;color:#8899bb;font-size:.85rem}
+.fi{width:100%;padding:12px 16px;background:#0d1525;border:1px solid #1a2744;border-radius:12px;color:#f0f4ff;font-size:.95rem;outline:none;transition:all .3s}
+.fi:focus{border-color:#4f6ef7;box-shadow:0 0 0 3px rgba(79,110,247,.25)}
+.btn{padding:12px 24px;border:none;border-radius:12px;font-size:.95rem;font-weight:600;cursor:pointer;transition:all .3s;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.bp{background:linear-gradient(135deg,#4f6ef7,#8b5cf6);color:#fff;width:100%}.bp:hover{transform:translateY(-2px)}
+.bs{background:linear-gradient(135deg,#00d68f,#00b4d8);color:#fff}.bd{background:#ff3d71;color:#fff}
+.bsm{padding:8px 16px;font-size:.85rem}.bo{background:transparent;border:1px solid #1a2744;color:#f0f4ff}.bo:hover{border-color:#4f6ef7;color:#4f6ef7}
+.af{text-align:center;margin-top:16px;color:#556688;font-size:.8rem}
+.app{display:none;min-height:100vh}.app.on{display:flex}
+.sb{width:260px;background:#0a1020;border-left:1px solid #1a2744;height:100vh;position:fixed;right:0;top:0;z-index:100;display:flex;flex-direction:column;overflow-y:auto}
+.sbH{padding:20px;border-bottom:1px solid #1a2744;display:flex;align-items:center;gap:12px}.sbLogo{font-size:1.6rem;font-weight:900;background:linear-gradient(135deg,#4f6ef7,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent}.sbX{display:none;background:none;border:none;color:#f0f4ff;font-size:1.5rem;cursor:pointer}
+.sbN{flex:1;padding:12px}.ns{margin-bottom:8px}.nst{padding:8px 12px;color:#556688;font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:1px}
+.ni{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;cursor:pointer;transition:all .3s;color:#8899bb;font-size:.85rem;margin-bottom:2px;border:none;background:none;width:100%;text-align:right}
+.ni:hover{background:#111a2e;color:#f0f4ff}.ni.on{background:#4f6ef7;color:#fff}
+.sbF{padding:16px;border-top:1px solid #1a2744}
+.uc{display:flex;align-items:center;gap:10px;padding:10px;background:#111a2e;border-radius:10px;margin-bottom:8px}
+.av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#4f6ef7,#8b5cf6);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;border:2px solid #4f6ef6;flex-shrink:0;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.ui{flex:1}.un{font-size:.85rem;font-weight:600}.ur{font-size:.7rem;color:#556688}
+.lgBtn{width:100%;padding:8px 14px;border:1px solid #ff3d71;border-radius:8px;background:transparent;color:#ff3d71;cursor:pointer;font-size:.8rem;transition:all .3s}
+.lgBtn:hover{background:#ff3d71;color:#fff}
+.mc{flex:1;margin-right:260px;min-height:100vh}
+.tb{background:#0a1020;border-bottom:1px solid #1a2744;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.tR{display:flex;align-items:center;gap:10px}.tL{display:flex;align-items:center;gap:8px}
+.mt{display:none;background:none;border:none;color:#f0f4ff;font-size:1.4rem;cursor:pointer}
+.tt{width:38px;height:38px;border-radius:50%;border:1px solid #1a2744;background:#111a2e;color:#f0f4ff;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .3s}
+.ls{padding:6px 10px;background:#111a2e;border:1px solid #1a2744;border-radius:8px;color:#f0f4ff;cursor:pointer;font-size:.8rem}
+.pc{padding:20px}
+.pg{display:none;animation:fi .3s}.pg.on{display:block}
+@keyframes fi{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.pt{font-size:1.3rem;font-weight:700;margin-bottom:4px}.ps{color:#8899bb;margin-bottom:20px;font-size:.85rem}
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:20px}
+.sc{background:#111a2e;border:1px solid #1a2744;border-radius:14px;padding:18px;position:relative;overflow:hidden}.sc:hover{transform:translateY(-2px)}
+.sc::after{content:'';position:absolute;top:0;left:0;right:0;height:2px}.sc.s1::after{background:linear-gradient(135deg,#4f6ef7,#8b5cf6)}.sc.s2::after{background:linear-gradient(135deg,#00d68f,#00b4d8)}.sc.s3::after{background:linear-gradient(135deg,#f5c542,#ff8a00)}.sc.s4::after{background:linear-gradient(135deg,#ff3d71,#ff6b6b)}
+.sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.si{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem}.si.p{background:rgba(79,110,247,.15)}.si.g{background:rgba(0,214,143,.15)}.si.o{background:rgba(255,170,0,.15)}.si.r{background:rgba(255,61,113,.15)}
+.sv{font-size:1.5rem;font-weight:800}.sl{color:#8899bb;font-size:.78rem;margin-top:3px}
+.cd{background:#111a2e;border:1px solid #1a2744;border-radius:14px;margin-bottom:16px}
+.ch{padding:14px 18px;border-bottom:1px solid #1a2744;display:flex;justify-content:space-between;align-items:center}.ct{font-size:.9rem;font-weight:700}.cb{padding:18px}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse}
+th{padding:10px 12px;text-align:right;background:#0d1525;color:#8899bb;font-size:.72rem;font-weight:600;text-transform:uppercase}
+td{padding:12px;border-bottom:1px solid #1a2744;font-size:.85rem}tr:hover td{background:#162038}
+.bg{padding:3px 8px;border-radius:12px;font-size:.7rem;font-weight:600}
+.bg-s{background:rgba(0,214,143,.15);color:#00d68f}.bg-w{background:rgba(255,170,0,.15);color:#ffaa00}.bg-d{background:rgba(255,61,113,.15);color:#ff3d71}.bg-i{background:rgba(79,110,247,.15);color:#4f6ef7}
+.mo{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.65);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}.mo.on{display:flex}
+.md{background:#111a2e;border:1px solid #1a2744;border-radius:14px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;animation:su .3s}
+.mh{padding:16px 18px;border-bottom:1px solid #1a2744;display:flex;justify-content:space-between;align-items:center}.mt3{font-size:.95rem;font-weight:700}.mx{background:none;border:none;color:#8899bb;font-size:1.3rem;cursor:pointer}
+.mb{padding:18px}.mf{padding:12px 18px;border-top:1px solid #1a2744;display:flex;gap:6px;justify-content:flex-end}
+.tg{width:44px;height:24px;background:#1a2744;border-radius:12px;position:relative;cursor:pointer;transition:all .3s}.tg.on{background:#4f6ef7}.tg::after{content:'';width:18px;height:18px;background:#fff;border-radius:50%;position:absolute;top:3px;right:3px;transition:all .3s}.tg.on::after{right:23px}
+.nt{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#111a2e;border:1px solid #1a2744;border-radius:10px;padding:12px 20px;z-index:10000;display:flex;align-items:center;gap:8px;animation:sd .3s;font-size:.9rem}
+.nt.s{border-color:#00d68f}.nt.e{border-color:#ff3d71}.nt.i{border-color:#4f6ef7}
+@keyframes sd{from{opacity:0;transform:translateX(-50%) translateY(-15px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+.pfW{display:flex;align-items:center;gap:20px;margin-bottom:20px;flex-wrap:wrap}.pfA{position:relative}.pfI{width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid #4f6ef7}
+.pfO{position:absolute;bottom:0;right:0;width:28px;height:28px;border-radius:50%;background:#4f6ef7;border:2px solid #111a2e;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.8rem}
+.cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:16px}
+.ci{background:#0d1525;border:1px solid #1a2744;border-radius:10px;padding:14px;cursor:pointer;text-align:center;transition:all .3s}.ci:hover,.ci.sel{border-color:#4f6ef7;box-shadow:0 0 0 2px rgba(79,110,247,.25)}
+.cn{font-weight:700;font-size:.85rem}.ck{font-size:.75rem;color:#8899bb}
+.wa{background:#0d1525;border:1px solid #1a2744;border-radius:8px;padding:8px 12px;font-family:monospace;font-size:.78rem;word-break:break-all;margin:10px 0;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.cpy{background:#4f6ef7;color:#fff;border:none;border-radius:5px;padding:5px 10px;cursor:pointer;font-size:.75rem}
+.ctW{background:#111a2e;border:1px solid #1a2744;border-radius:14px;padding:20px;margin-bottom:14px;position:relative;overflow:hidden}.ctW::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#4f6ef7,#8b5cf6)}
+.ctH{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px}
+.ctC{display:flex;justify-content:center;margin:20px 0}
+.ctF{width:180px;height:180px;border-radius:50%;position:relative;background:#0d1525;border:2px solid #253558}
+.ctF::after{content:'';position:absolute;top:50%;left:50%;width:8px;height:8px;background:#4f6ef7;border-radius:50%;transform:translate(-50%,-50%);z-index:5}
+.hH,.hM,.hS{position:absolute;bottom:50%;left:50%;transform-origin:bottom center;border-radius:2px}
+.hH{width:4px;height:45px;background:#f0f4ff;margin-left:-2px}.hM{width:3px;height:65px;background:#4f6ef7;margin-left:-1.5px}.hS{width:1.5px;height:75px;background:#ff3d71;margin-left:-.75px}
+.ctD{display:flex;gap:10px;justify-content:center;margin:14px 0;flex-wrap:wrap}
+.c2{background:#0d1525;border:1px solid #1a2744;border-radius:8px;padding:10px 16px;text-align:center;min-width:60px}.cv{font-size:1.4rem;font-weight:800;font-family:monospace;color:#4f6ef7}.cl{font-size:.6rem;color:#556688;margin-top:2px}
+.ctP{margin-top:14px}.ctBar{height:5px;background:#0d1525;border-radius:3px;overflow:hidden}.ctFill{height:100%;background:linear-gradient(90deg,#4f6ef7,#8b5cf6);border-radius:3px}
+.ctBg{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.cb2{padding:3px 8px;border-radius:12px;font-size:.65rem;font-weight:600}
+.cb2.a{background:rgba(0,214,143,.15);color:#00d68f}.cb2.p{background:rgba(245,197,66,.15);color:#f5c542}.cb2.r{background:rgba(255,61,113,.15);color:#ff3d71}
+.cs2{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.cst{text-align:center;padding:10px;background:#0d1525;border-radius:8px}.csv{font-size:1rem;font-weight:700}.csl{font-size:.65rem;color:#556688;margin-top:2px}
+.udG{display:grid;grid-template-columns:1fr 1fr;gap:12px}.udL{font-size:.75rem;color:#8899bb;margin-bottom:2px}.udV{font-size:.9rem;font-weight:600}
+.udA{width:70px;height:70px;border-radius:50%;border:3px solid #4f6ef7;overflow:hidden;margin:0 auto 14px}
+.vb{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:14px;font-size:.8rem;font-weight:600}.vb.verified{background:rgba(0,214,143,.15);color:#00d68f}.vb.pending{background:rgba(255,170,0,.15);color:#ffaa00}.vb.rejected{background:rgba(255,61,113,.15);color:#ff3d71}.vb.unverified{background:rgba(136,153,187,.15);color:#8899bb}
+.trB{display:inline-flex;align-items:center;gap:3px;padding:3px 6px;border-radius:5px;font-size:.65rem;font-weight:600}.trB.g{background:rgba(0,214,143,.15);color:#00d68f}.trB.gold{background:rgba(245,197,66,.15);color:#f5c542}
+.uz{border:2px dashed #1a2744;border-radius:10px;padding:30px;text-align:center;cursor:pointer;margin:14px 0}.uz:hover{border-color:#4f6ef7}
+.t-s{color:#00d68f}.t-d{color:#ff3d71}.t-w{color:#ffaa00}.t-m{color:#556688}.fw{font-weight:700}
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.df{display:flex}.ac{align-items:center}.g8{gap:8px}.jb{justify-content:space-between}
+.es{text-align:center;padding:40px 20px;color:#556688}
+.mt1{margin-top:6px}.mt2{margin-top:14px}.mb2{margin-bottom:14px}
+@media(max-width:768px){.sb{right:-260px}.sb.open{right:0}.sbX{display:block}.mc{margin-right:0}.mt{display:block}.sg{grid-template-columns:repeat(2,1fr)}.g2,.g3,.udG{grid-template-columns:1fr}.cs2{grid-template-columns:repeat(2,1fr)}.ctF{width:150px;height:150px}.hH{height:35px}.hM{height:50px}.hS{height:60px}}
+@media(max-width:480px){.sg{grid-template-columns:1fr}.pc{padding:14px}}
+</style>
+</head>
+<body>
+<div id="loading"><div class="ld"><h1>MRX</h1><p>جاري التحميل...</p><div class="ldBar"><div></div></div></div></div>
+
+<div id="authPage" class="auth"><div class="authBg"></div>
+<div class="authBox">
+<h1>MRX</h1><p>منصة الاستثمار المتقدمة</p>
+<div class="tabs"><button class="tab active" id="btnLogin" onclick="swAuth('login')">تسجيل الدخول</button><button class="tab" id="btnReg" onclick="swAuth('register')">حساب جديد</button></div>
+<form id="loginForm" onsubmit="doLogin(event)"><div class="fg"><label>البريد الإلكتروني</label><input type="email" class="fi" id="lEmail" required placeholder="admin@mrx.com"></div><div class="fg"><label>كلمة المرور</label><input type="password" class="fi" id="lPass" required placeholder="••••••••"></div><button type="submit" class="btn bp">تسجيل الدخول</button></form>
+<form id="regForm" style="display:none" onsubmit="doReg(event)"><div class="fg"><label>الاسم</label><input type="text" class="fi" id="rName" required></div><div class="fg"><label>البريد</label><input type="email" class="fi" id="rEmail" required></div><div class="fg"><label>كلمة المرور</label><input type="password" class="fi" id="rPass" required minlength="6"></div><div class="fg"><label>تأكيد كلمة المرور</label><input type="password" class="fi" id="rCp" required></div><button type="submit" class="btn bp">إنشاء حساب</button></form>
+<div class="af"><p>© 2026 MRX Platform</p></div></div></div>
+
+<div id="app" class="app"><aside id="sb" class="sb">
+<div class="sbH"><span class="sbLogo">MRX</span><button class="sbX" onclick="togSb()">✕</button></div>
+<nav class="sbN">
+<div class="ns"><div class="nst">القائمة</div>
+<button class="ni on" onclick="go('dash')">📊 لوحة التحكم</button>
+<button class="ni" onclick="go('prof')">👤 الملف الشخصي</button>
+<button class="ni" onclick="go('inv')">💎 العقود</button>
+<button class="ni" onclick="go('dep')">💰 إيداع</button>
+<button class="ni" onclick="go('with')">📤 سحب</button></div>
+<div class="ns"><div class="nst">الدعم</div>
+<button class="ni" onclick="go('tkt')">🎫 التذاكر</button>
+<button class="ni" onclick="go('task')">📋 المهام</button>
+<button class="ni" onclick="go('ver')">🛡️ التوثيق</button></div>
+<div class="ns" id="admNav" style="display:none"><div class="nst">الإدارة</div>
+<button class="ni" onclick="go('aU')">👥 المستخدمون</button>
+<button class="ni" onclick="go('aF')">💳 المالية</button>
+<button class="ni" onclick="go('aD')">🏦 طرق الإيداع</button>
+<button class="ni" onclick="go('aS')">🎧 الدعم</button>
+<button class="ni" onclick="go('aR')">🔑 الصلاحيات</button>
+<button class="ni" onclick="go('aV')">🔍 التوثيق</button>
+<button class="ni" onclick="go('aT')">📝 المهام</button></div></nav>
+<div class="sbF"><div class="uc" onclick="go('prof')"><div class="av" id="sbAv"><span>M</span></div><div class="ui"><div class="un" id="sbNm">User</div><div class="ur" id="sbRl">مستخدم</div></div></div><button class="lgBtn" onclick="doLogout()">🚪 تسجيل الخروج</button></div></aside>
+<main class="mc"><div class="tb"><div class="tR"><button class="mt" onclick="togSb()">☰</button><h2 id="pgTitle" style="font-size:1rem">لوحة التحكم</h2></div><div class="tL"><select class="ls" id="langSel" onchange="setLang(this.value)"><option value="ar">العربية</option><option value="en">English</option><option value="ru">Русский</option></select><button class="tt" onclick="togTheme()" id="thBtn">🌙</button></div></div><div class="pc">
+
+<div id="pg-dash" class="pg on"><h1 class="pt">مرحباً بك في MRX</h1><p class="ps">نظرة عامة على حسابك</p><div class="sg">
+<div class="sc s1"><div class="sh"><div><div class="sv" id="sBal">$0</div><div class="sl">الرصيد</div></div><div class="si p">💰</div></div></div>
+<div class="sc s2"><div class="sh"><div><div class="sv" id="sProf">$0</div><div class="sl">الأرباح</div></div><div class="si g">📈</div></div></div>
+<div class="sc s3"><div class="sh"><div><div class="sv" id="sCtr">0</div><div class="sl">العقود</div></div><div class="si o">💎</div></div></div>
+<div class="sc s4"><div class="sh"><div><div class="sv" id="sUid">-</div><div class="sl">UID</div></div><div class="si r">🆔</div></div></div></div>
+<div class="cd"><div class="ch"><span class="ct">النشاطات</span></div><div class="cb"><div class="tw"><table><thead><tr><th>النوع</th><th>المبلغ</th><th>الحالة</th><th>التاريخ</th></tr></thead><tbody id="actTbl"><tr><td colspan="4" class="es">لا توجد نشاطات</td></tr></tbody></table></div></div></div></div>
+
+<div id="pg-prof" class="pg"><h1 class="pt">الملف الشخصي</h1><div class="g2"><div class="cd"><div class="cb"><div class="pfW"><div class="pfA"><img id="prImg" class="pfI" src="" style="display:none"><div id="prAv" class="av" style="display:flex;font-size:1.5rem"><span>M</span></div><div class="pfO" onclick="document.getElementById('prFile').click()">📷</div><input type="file" id="prFile" accept="image/*" style="display:none" onchange="upProf(this)"></div><div><h3 id="prNm" style="margin-bottom:4px">User</h3><p id="prUid" class="t-m" style="font-size:.8rem">UID: -</p><div id="prVb" class="vb unverified">غير موثق</div></div></div><div class="fg"><label>الاسم</label><input type="text" class="fi" id="pName"></div><div class="fg"><label>البريد</label><input type="email" class="fi" id="pEmail" disabled></div><div class="fg"><label>UID</label><input type="text" class="fi" id="pUid" disabled></div><button class="btn bp bsm" onclick="updProf()">حفظ</button></div></div><div><div class="cd"><div class="ch"><span class="ct">الحالة</span></div><div class="cb"><div class="df jb ac mb2"><span>الحالة</span><span class="bg bg-s" id="pSt">نشط</span></div><div class="df jb ac mb2"><span>الشارة</span><span id="pBd" style="font-size:1.2rem">⭐</span></div><div class="df jb ac"><span>الربح اليومي</span><span class="fw t-s" id="pDly">$0</span></div></div></div><div class="cd mt2"><div class="ch"><span class="ct">شارات التداول</span></div><div class="cb" id="tBadges"><span class="trB g">🟢 مرحباً</span></div></div></div></div></div>
+
+<div id="pg-inv" class="pg"><h1 class="pt">العقود</h1><div id="ctrList"></div><div class="cd mt2"><div class="ch"><span class="ct">عقد جديد</span></div><div class="cb"><div class="g3" id="pGrid"><div class="ci" onclick="selP(this,'bronze',100,0.02,'low')"><div class="cn">🥉 Bronze</div><div class="ck">100$ - 2%</div></div><div class="ci" onclick="selP(this,'silver',500,0.03,'med')"><div class="cn">🥈 Silver</div><div class="ck">500$ - 3%</div></div><div class="ci" onclick="selP(this,'gold',1000,0.05,'high')"><div class="cn">🥇 Gold</div><div class="ck">1000$ - 5%</div></div></div><div class="fg"><label>المبلغ</label><input type="number" class="fi" id="iAmt" min="10"></div><button class="btn bp" onclick="mkCtr()">تفعيل</button></div></div></div>
+
+<div id="pg-dep" class="pg"><h1 class="pt">إيداع</h1><div class="cd"><div class="ch"><span class="ct">اختر الشبكة</span></div><div class="cb"><div class="cg" id="dNets"></div><div id="dDet" style="display:none"><h4 class="mb2">أرسل إلى:</h4><div class="wa"><span id="dAddr">-</span><button class="cpy" onclick="cpy()">نسخ</button></div><div class="fg mt2"><label>TXID</label><input type="text" class="fi" id="dTXID"></div><div class="fg"><label>المبلغ</label><input type="number" class="fi" id="dAmt"></div><button class="btn bp" onclick="subDep()">تأكيد</button></div></div></div></div>
+
+<div id="pg-with" class="pg"><h1 class="pt">سحب</h1><div class="cd"><div class="ch"><span class="ct">طلب سحب</span></div><div class="cb"><div class="fg"><label>الرصيد</label><input type="text" class="fi" id="wBal" disabled></div><div class="fg"><label>الشبكة</label><select class="fi" id="wNet"><option value="">اختر</option><option value="BEP20">USDT BEP20</option><option value="TRC20">USDT TRC20</option></select></div><div class="fg"><label>العنوان</label><input type="text" class="fi" id="wAddr"></div><div class="fg"><label>المبلغ</label><input type="number" class="fi" id="wAmt"></div><button class="btn bp" onclick="subWith()">تأكيد</button></div></div></div>
+
+<div id="pg-tkt" class="pg"><h1 class="pt">التذاكر</h1><div class="cd"><div class="ch"><span class="ct">تذاكري</span><button class="btn bp bsm" onclick="openMo('tktMo')">تذكرة جديدة</button></div><div class="cb"><ul id="tList" style="list-style:none"><li class="es">🎫<br>لا توجد تذاكر</li></ul></div></div></div>
+
+<div id="pg-task" class="pg"><h1 class="pt">المهام</h1><div id="tskList"><div class="es">📋<br>لا توجد مهام</div></div></div>
+
+<div id="pg-ver" class="pg"><h1 class="pt">توثيق الهوية</h1><div class="cd"><div class="cb"><div style="text-align:center;margin-bottom:14px"><div class="av" style="width:70px;height:70px;font-size:1.8rem;margin:0 auto">🛡️</div><h3>رفع وثيقة</h3></div><div class="uz" onclick="document.getElementById('idF').click()"><div style="font-size:2rem">📄</div><p>انقر للرفع</p><input type="file" id="idF" accept=".png,.jpg,.jpeg,.pdf" style="display:none" onchange="hFile(this)"></div><div id="upF" style="margin:6px 0;font-size:.8rem;color:#00d68f"></div><div class="fg"><label>رقم الهوية</label><input type="text" class="fi" id="idNum"></div><div class="fg"><label>الاسم</label><input type="text" class="fi" id="idFull"></div><button class="btn bp" onclick="subVer()">إرسال</button></div></div></div>
+
+<div id="pg-aU" class="pg"><h1 class="pt">👥 إدارة المستخدمين</h1><p class="ps">جميع المستخدمين المسجلين</p><div class="sg"><div class="sc s1"><div class="sh"><div><div class="sv" id="uT">0</div><div class="sl">إجمالي</div></div><div class="si p">👥</div></div></div><div class="sc s2"><div class="sh"><div><div class="sv" id="uA">0</div><div class="sl">نشط</div></div><div class="si g">✅</div></div></div><div class="sc s3"><div class="sh"><div><div class="sv" id="uB">0</div><div class="sl">محظور</div></div><div class="si o">🚫</div></div></div><div class="sc s4"><div class="sh"><div><div class="sv" id="uV">0</div><div class="sl">موثق</div></div><div class="si r">🛡️</div></div></div></div><div class="cd"><div class="ch"><span class="ct">المستخدمون</span><button class="btn bp bsm" onclick="addUser()">+ إضافة</button></div><div class="cb"><input type="text" class="fi" id="uS" oninput="filtU()" placeholder="🔍 بحث..." style="margin-bottom:12px"><div class="tw"><table><thead><tr><th>UID</th><th>الصورة</th><th>الاسم</th><th>البريد</th><th>الرصيد</th><th>الدور</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody id="uTbl"></tbody></table></div></div></div></div>
+
+<div id="pg-aF" class="pg"><h1 class="pt">💳 المالية</h1><div class="sg"><div class="sc s2"><div class="sh"><div><div class="sv" id="fD">$0</div><div class="sl">الإيداعات</div></div><div class="si g">💰</div></div></div><div class="sc s4"><div class="sh"><div><div class="sv" id="fW">$0</div><div class="sl">السحوبات</div></div><div class="si r">📤</div></div></div></div><div class="cd"><div class="ch"><span class="ct">شحن رصيد</span></div><div class="cb"><div class="g3"><div class="fg"><label>UID</label><input type="text" class="fi" id="cU"></div><div class="fg"><label>المبلغ</label><input type="number" class="fi" id="cA"></div><div class="fg"><label>بونص %</label><input type="number" class="fi" id="cB"></div></div><div class="g2 mt2"><div class="fg"><label>الربح اليومي $</label><input type="number" class="fi" id="cD" step="0.01"></div><div class="fg"><label>نسبة الربح %</label><input type="number" class="fi" id="cP" step="0.1"></div></div><button class="btn bs bsm" onclick="chUser()">شحن</button></div></div><div class="cd mt2"><div class="ch"><span class="ct">المعاملات المعلقة</span></div><div class="cb"><div class="tw"><table><thead><tr><th>النوع</th><th>UID</th><th>المبلغ</th><th>إجراء</th></tr></thead><tbody id="pTbl"></tbody></table></div></div></div></div>
+
+<div id="pg-aD" class="pg"><h1 class="pt">🏦 طرق الإيداع</h1><div class="cd"><div class="ch"><span class="ct">القائمة</span><button class="btn bp bsm" onclick="openDM()">+ إضافة</button></div><div class="cb"><div class="tw"><table><thead><tr><th>الشبكة</th><th>الاسم</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody id="dMTbl"></tbody></table></div></div></div></div>
+
+<div id="pg-aS" class="pg"><h1 class="pt">🎧 الدعم</h1><div class="cd"><div class="cb"><div id="aTList"></div></div></div></div>
+
+<div id="pg-aR" class="pg"><h1 class="pt">🔑 الصلاحيات</h1><div class="cd"><div class="cb"><div class="tw"><table><thead><tr><th>UID</th><th>الاسم</th><th>الدور</th><th>إجراء</th></tr></thead><tbody id="rTbl"></tbody></table></div></div></div><div class="cd mt2"><div class="cb"><div class="g3"><div class="fg"><label>UID</label><input type="text" class="fi" id="rU"></div><div class="fg"><label>الدور</label><select class="fi" id="rS"><option value="user">مستخدم</option><option value="moderator">مشرف</option><option value="admin">مدير</option><option value="superadmin">مدير عام</option></select></div><div class="fg"><label>&nbsp;</label><button class="btn bp bsm" onclick="asgnR()">تعيين</button></div></div></div></div></div>
+
+<div id="pg-aV" class="pg"><h1 class="pt">🔍 التوثيق</h1><div class="cd"><div class="cb"><div id="aVList"></div></div></div></div>
+
+<div id="pg-aT" class="pg"><h1 class="pt">📝 المهام</h1><div class="cd"><div class="cb"><div class="g3"><div class="fg"><label>UID</label><input type="text" class="fi" id="tU"></div><div class="fg"><label>العنوان</label><input type="text" class="fi" id="tT"></div><div class="fg"><label>الوصف</label><input type="text" class="fi" id="tD"></div></div><button class="btn bp bsm" onclick="addTsk()">إضافة</button></div></div></div></div>
+
+</div></main></div>
+
+<div class="mo" id="tktMo"><div class="md"><div class="mh"><span class="mt3">تذكرة جديدة</span><button class="mx" onclick="closeMo('tktMo')">✕</button></div><div class="mb"><div class="fg"><label>الموضوع</label><input type="text" class="fi" id="tkSub"></div><div class="fg"><label>الرسالة</label><textarea class="fi" id="tkMsg" rows="4"></textarea></div></div><div class="mf"><button class="btn bo bsm" onclick="closeMo('tktMo')">إلغاء</button><button class="btn bp bsm" onclick="subTkt()">إرسال</button></div></div></div>
+<div class="mo" id="editMo"><div class="md"><div class="mh"><span class="mt3">تعديل المستخدم</span><button class="mx" onclick="closeMo('editMo')">✕</button></div><div class="mb"><div class="g2"><div class="fg"><label>الاسم</label><input type="text" class="fi" id="eN"></div><div class="fg"><label>البريد</label><input type="email" class="fi" id="eE"></div><div class="fg"><label>اللقب</label><input type="text" class="fi" id="eT"></div><div class="fg"><label>الشارة</label><input type="text" class="fi" id="eB"></div><div class="fg"><label>الرصيد $</label><input type="number" class="fi" id="eBL" step="0.01"></div><div class="fg"><label>الأرباح $</label><input type="number" class="fi" id="eP" step="0.01"></div><div class="fg"><label>الربح اليومي $</label><input type="number" class="fi" id="eDP" step="0.01"></div><div class="fg"><label>الدور</label><select class="fi" id="eR"><option value="user">مستخدم</option><option value="moderator">مشرف</option><option value="admin">مدير</option><option value="superadmin">مدير عام</option></select></div></div></div><div class="mf"><button class="btn bo bsm" onclick="closeMo('editMo')">إلغاء</button><button class="btn bp bsm" onclick="svEU()">حفظ</button></div></div></div>
+<div class="mo" id="detMo"><div class="md" style="max-width:580px"><div class="mh"><span class="mt3">📋 تفاصيل المستخدم</span><button class="mx" onclick="closeMo('detMo')">✕</button></div><div class="mb" id="detC"></div></div></div>
+<div class="mo" id="repMo"><div class="md"><div class="mh"><span class="mt3">الرد</span><button class="mx" onclick="closeMo('repMo')">✕</button></div><div class="mb"><div class="fg"><label>الرد</label><textarea class="fi" id="tkR" rows="4"></textarea></div></div><div class="mf"><button class="btn bo bsm" onclick="closeMo('repMo')">إلغاء</button><button class="btn bp bsm" onclick="sndR()">إرسال</button></div></div></div>
+<div class="mo" id="dmMo"><div class="md"><div class="mh"><span class="mt3" id="dmT">إضافة طريقة</span><button class="mx" onclick="closeMo('dmMo')">✕</button></div><div class="mb"><div class="fg"><label>الاسم</label><input type="text" class="fi" id="dmN"></div><div class="fg"><label>الشبكة</label><input type="text" class="fi" id="dmK"></div><div class="fg"><label>العنوان</label><input type="text" class="fi" id="dmA"></div><div class="fg"><label>أيقونة</label><input type="text" class="fi" id="dmI"></div><div class="fg"><div class="df jb ac"><label>الحالة</label><div class="tg on" id="dmG" onclick="this.classList.toggle('on')"></div></div></div></div><div class="mf"><button class="btn bo bsm" onclick="closeMo('dmMo')">إلغاء</button><button class="btn bp bsm" onclick="svDM()">حفظ</button></div></div></div>
+
+<script>
+/* STORAGE */
+var S={
+g:function(k){try{var v=localStorage.getItem('mrx_'+k);return v?JSON.parse(v):null}catch(e){return null}},
+s:function(k,v){try{localStorage.setItem('mrx_'+k,JSON.stringify(v))}catch(e){alert('خطأ في التخزين')}}
+};
+
+/* THEME */
+function togTheme(){var c=S.g('theme')||'dark',n=c==='dark'?'light':'dark';S.s('theme',n);document.documentElement.setAttribute('data-theme',n);var b=document.getElementById('thBtn');if(b)b.textContent=n==='dark'?'☀️':'🌙'}
+
+/* LANG */
+function setLang(l){S.s('lang',l);document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';var s=document.getElementById('langSel');if(s)s.value=l}
+
+/* NOTIFY */
+function notify(m,t){t=t||'info';var d=document.createElement('div');d.className='nt '+(t==='success'?'s':t==='error'?'e':'i');d.innerHTML='<span>'+(t==='success'?'✅':t==='error'?'❌':'ℹ️')+'</span> '+m;document.body.appendChild(d);setTimeout(function(){if(d.parentNode)d.remove()},3000)}
+
+/* AUTH */
+function swAuth(t){document.getElementById('btnLogin').classList.toggle('active',t==='login');document.getElementById('btnReg').classList.toggle('active',t==='register');document.getElementById('loginForm').style.display=t==='login'?'block':'none';document.getElementById('regForm').style.display=t==='register'?'block':'none'}
+
+function doReg(e){
+e.preventDefault();
+var n=document.getElementById('rName').value.trim();
+var em=document.getElementById('rEmail').value.trim().toLowerCase();
+var pw=document.getElementById('rPass').value;
+var cp=document.getElementById('rCp').value;
+if(pw!==cp){notify('كلمة المرور غير متطابقة','error');return}
+if(pw.length<6){notify('6 أحرف على الأقل','error');return}
+var u=S.g('users')||[];
+for(var i=0;i<u.length;i++){if(u[i].email===em){notify('البريد مسجل','error');return}}
+var uid='MRX-'+(u.length+1).toString().padStart(6,'0');
+u.push({uid:uid,name:n,email:em,password:btoa(pw),role:'user',balance:0,profit:0,dailyProfit:0,status:'active',title:'مستخدم جديد',badge:'⭐',verification:'unverified',avatar:null,createdAt:new Date().toISOString(),contracts:[],tasks:[]});
+S.s('users',u);
+notify('تم إنشاء الحساب!','success');
+document.getElementById('lEmail').value=em;
+swAuth('login');
+}
+
+function doLogin(e){
+e.preventDefault();
+var em=document.getElementById('lEmail').value.trim().toLowerCase();
+var pw=document.getElementById('lPass').value;
+var users=S.g('users')||[];
+var found=null;
+for(var i=0;i<users.length;i++){
+try{if(users[i].email===em&&atob(users[i].password)===pw){found=users[i];break}}catch(e){}
+}
+if(!found){notify('بيانات خاطئة','error');return}
+if(found.status==='banned'){notify('حسابك محظور','error');return}
+S.s('currentUser',found.uid);
+showApp(found);
+}
+
+function doLogout(){
+S.s('currentUser',null);
+document.getElementById('app').classList.remove('on');
+document.getElementById('authPage').style.display='flex';
+document.getElementById('loginForm').style.display='block';
+document.getElementById('regForm').style.display='none';
+document.getElementById('lEmail').value='';
+document.getElementById('lPass').value='';
+swAuth('login');
+notify('تم تسجيل الخروج','success');
+}
+
+/* APP */
+function showApp(u){
+document.getElementById('authPage').style.display='none';
+document.getElementById('app').classList.add('on');
+updUI(u);
+renderDNets();
+renderDash(u);
+}
+
+function togSb(){document.getElementById('sb').classList.toggle('open')}
+
+function getCurr(){
+var uid=S.g('currentUser');
+if(!uid)return null;
+var users=S.g('users')||[];
+for(var i=0;i<users.length;i++){if(users[i].uid===uid)return users[i]}
+return null;
+}
+
+function isAdm(u){return u&&['admin','superadmin','moderator'].indexOf(u.role)!==-1}
+
+function updUI(u){
+if(!u)return;
+var av=document.getElementById('sbAv');
+if(av){
+if(u.avatar&&u.avatar.length>10){av.innerHTML='<img src="'+u.avatar+'">'}
+else{av.innerHTML='<span>'+u.name.charAt(0).toUpperCase()+'</span>'}
+}
+var el=document.getElementById('sbNm');if(el)el.textContent=u.name;
+el=document.getElementById('sbRl');if(el)el.textContent=u.title||u.role;
+el=document.getElementById('admNav');if(el)el.style.display=isAdm(u)?'block':'none';
+}
+
+/* NAV */
+var cPg='dash';
+var titles={'dash':'📊 لوحة التحكم','prof':'👤 الملف الشخصي','inv':'💎 العقود','dep':'💰 إيداع','with':'📤 سحب','tkt':'🎫 التذاكر','task':'📋 المهام','ver':'🛡️ التوثيق','aU':'👥 المستخدمون','aF':'💳 المالية','aD':'🏦 طرق الإيداع','aS':'🎧 الدعم','aR':'🔑 الصلاحيات','aV':'🔍 التوثيق','aT':'📝 المهام'};
+
+function go(pg){
+var u=getCurr();if(!u)return;
+if(pg.charAt(0)==='a'&&!isAdm(u)){notify('غير مسموح','error');return}
+cPg=pg;
+var pages=document.querySelectorAll('.pg');
+for(var i=0;i<pages.length;i++)pages[i].classList.remove('on');
+var tgt=document.getElementById('pg-'+pg);
+if(tgt)tgt.classList.add('on');
+var pt=document.getElementById('pgTitle');
+if(pt)pt.textContent=titles[pg]||'';
+var u2=getCurr();
+if(pg==='dash')renderDash(u2);
+else if(pg==='prof')renderProf(u2);
+else if(pg==='inv')renderCtr(u2);
+else if(pg==='dep')renderDNets();
+else if(pg==='with')renderWith(u2);
+else if(pg==='tkt')renderTkt(u2);
+else if(pg==='task')renderTask(u2);
+else if(pg==='aU')renderAU();
+else if(pg==='aF')renderAF();
+else if(pg==='aD')renderDM();
+else if(pg==='aS')renderAS();
+else if(pg==='aR')renderAR();
+else if(pg==='aV')renderAV();
+document.getElementById('sb').classList.remove('open');
+}
+
+function openMo(id){var el=document.getElementById(id);if(el)el.classList.add('on')}
+function closeMo(id){var el=document.getElementById(id);if(el)el.classList.remove('on')}
+
+/* RENDER */
+function renderDash(u){
+if(!u)return;
+var el=document.getElementById('sBal');if(el)el.textContent='$'+u.balance.toFixed(2);
+var el2=document.getElementById('sProf');if(el2)el2.textContent='$'+u.profit.toFixed(2);
+var ac=0;if(u.contracts)for(var i=0;i<u.contracts.length;i++)if(u.contracts[i].active)ac++;
+var el3=document.getElementById('sCtr');if(el3)el3.textContent=ac;
+var el4=document.getElementById('sUid');if(el4)el4.textContent=u.uid;
+var txs=(S.g('transactions')||[]).filter(function(tr){return tr.uid===u.uid}).slice(-8).reverse();
+var tb=document.getElementById('actTbl');if(!tb)return;
+if(!txs.length){tb.innerHTML='<tr><td colspan="4" class="es">لا توجد نشاطات</td></tr>'}
+else{var h='';for(var i=0;i<txs.length;i++){var x=txs[i],bc=x.type==='deposit'?'s':x.type==='withdraw'?'w':'i',sc=x.status==='completed'?'s':x.status==='pending'?'w':'d';h+='<tr><td><span class="bg bg-'+bc+'">'+x.type+'</span></td><td class="fw">$'+x.amount.toFixed(2)+'</td><td><span class="bg bg-'+sc+'">'+x.status+'</span></td><td>'+new Date(x.date).toLocaleDateString()+'</td></tr>'}tb.innerHTML=h}
+}
+
+function renderProf(u){
+if(!u)return;
+var el;
+el=document.getElementById('pName');if(el)el.value=u.name;
+el=document.getElementById('pEmail');if(el)el.value=u.email;
+el=document.getElementById('pUid');if(el)el.value=u.uid;
+el=document.getElementById('prNm');if(el)el.textContent=u.name;
+el=document.getElementById('prUid');if(el)el.textContent='UID: '+u.uid;
+el=document.getElementById('pBd');if(el)el.textContent=u.badge||'-';
+el=document.getElementById('pDly');if(el)el.textContent='$'+(u.dailyProfit||0).toFixed(2);
+var pi=document.getElementById('prImg'),pp=document.getElementById('prAv');
+if(u.avatar&&u.avatar.length>10){if(pi){pi.src=u.avatar;pi.style.display='block'}if(pp)pp.style.display='none'}
+else{if(pi)pi.style.display='none';if(pp){pp.style.display='flex';var s=pp.querySelector('span');if(s)s.textContent=u.name.charAt(0).toUpperCase()}}
+var vt=u.verification==='verified'?'موثق':u.verification==='rejected'?'مرفوض':u.verification==='pending'?'قيد':'غير موثق',vc=u.verification==='verified'?'verified':u.verification==='rejected'?'rejected':u.verification==='pending'?'pending':'unverified';
+var el8=document.getElementById('prVb');if(el8){el8.textContent=vt;el8.className='vb '+vc}
+var el9=document.getElementById('pSt');if(el9){el9.textContent=u.status==='active'?'نشط':'محظور';el9.className='bg bg-'+(u.status==='active'?'s':'d')}
+var tb=document.getElementById('tBadges');if(!tb)return;var b='';
+if(u.contracts&&u.contracts.length>0)b+='<span class="trB g">🟢 نشطة</span> ';
+if(u.balance>0)b+='<span class="trB gold">💰 رصيد</span> ';
+if(u.verification==='verified')b+='<span class="trB g">✅ موثق</span> ';
+if(!b)b='<span class="trB gold">⭐ مرحباً</span>';
+tb.innerHTML=b;
+}
+
+function upProf(inp){if(!inp.files||inp.files.length===0)return;var f=inp.files[0];if(f.size>1024*1024){notify('حجم كبير','error');return}var r=new FileReader();r.onload=function(e){var u=getCurr();if(!u)return;var users=S.g('users')||[],idx=-1;for(var i=0;i<users.length;i++){if(users[i].uid===u.uid){idx=i;break}}if(idx===-1)return;users[idx].avatar=e.target.result;S.s('users',users);S.s('currentUser',u.uid);updUI(users[idx]);renderProf(users[idx]);notify('تم التحديث','success')};r.readAsDataURL(f)}
+
+function updProf(){var u=getCurr();if(!u)return;var n=document.getElementById('pName').value.trim();if(!n){notify('أدخل الاسم','error');return}var users=S.g('users')||[],idx=-1;for(var i=0;i<users.length;i++){if(users[i].uid===u.uid){idx=i;break}}if(idx===-1)return;users[idx].name=n;S.s('users',users);S.s('currentUser',u.uid);updUI(users[idx]);notify('تم الحفظ','success')}
+
+/* CONTRACTS */
+var selPD=null;function selP(el,p,m,r,ri){var items=document.querySelectorAll('#pGrid .ci');for(var i=0;i<items.length;i++)items[i].classList.remove('sel');el.classList.add('sel');selPD={p:p,m:m,r:r,ri:ri};var ia=document.getElementById('iAmt');if(ia)ia.value=m}
+function mkCtr(){var u=getCurr();if(!u)return;var a=parseFloat(document.getElementById('iAmt').value);if(!a||a<10){notify('مبلغ غير صالح','error');return}if(u.balance<a){notify('رصيد غير كاف','error');return}var st=S.g('settings')||{},rate=selPD?selPD.r:(st.dailyProfitRate||3)/100,c={id:'ctr_'+Date.now(),uid:u.uid,plan:selPD?selPD.p:'custom',amount:a,rate:rate,dailyProfit:a*rate,active:true,createdAt:Date.now(),expiresAt:Date.now()+24*3600000,progress:0,risk:selPD?selPD.ri:'med'};var users=S.g('users')||[],idx=-1;for(var i=0;i<users.length;i++){if(users[i].uid===u.uid){idx=i;break}}if(idx===-1)return;users[idx].balance-=a;if(!users[idx].contracts)users[idx].contracts=[];users[idx].contracts.push(c);S.s('users',users);var txs=S.g('transactions')||[];txs.push({id:'tx_'+Date.now(),uid:u.uid,type:'contract',amount:a,status:'completed',date:new Date().toISOString()});S.s('transactions',txs);notify('تم إنشاء العقد','success');renderCtr(getCurr())}
+
+function renderCtr(u){
+if(!u)return;var cts=[];if(u.contracts)for(var i=0;i<u.contracts.length;i++)if(u.contracts[i].active)cts.push(u.contracts[i]);var ct=document.getElementById('ctrList');if(!ct)return;
+if(!cts.length){ct.innerHTML='';return}
+var h='';for(var c=0;c<cts.length;c++){var ct2=cts[c],now=Date.now(),total=ct2.expiresAt-ct2.createdAt,elapsed=Math.max(0,now-ct2.createdAt),progress=Math.min(100,(elapsed/total)*100),rem=Math.max(0,ct2.expiresAt-now);if(rem<=0)ct2.active=false;var hr=Math.floor(rem/3600000),mn=Math.floor((rem%3600000)/60000),sc=Math.floor((rem%60000)/1000),rl=ct2.risk==='low'?'منخفضة 🟢':ct2.risk==='med'?'متوسطة 🟡':'عالية 🔴',rc=ct2.risk==='low'?'a':ct2.risk==='med'?'p':'r';
+h+='<div class="ctW"><div class="ctH"><div><div class="ctN">'+ct2.plan.toUpperCase()+'</div><div class="df" style="margin-top:4px;gap:6px;flex-wrap:wrap"><span class="cb2 a">⏱ نشط</span><span class="cb2 p">💰 $'+ct2.dailyProfit.toFixed(2)+'/يوم</span><span class="cb2 '+rc+'">مخاطر '+rl+'</span></div></div><div class="ctA">$'+ct2.amount.toFixed(2)+'</div></div><div class="ctC"><div class="ctF"><div class="hH" style="transform:rotate('+((hr/24)*360)+'deg)"></div><div class="hM" style="transform:rotate('+((mn/60)*360)+'deg)"></div><div class="hS" style="transform:rotate('+((sc/60)*360)+'deg)"></div></div></div><div class="ctD"><div class="c2"><div class="cv">'+hr.toString().padStart(2,'0')+'</div><div class="cl">ساعات</div></div><div class="c2"><div class="cv">'+mn.toString().padStart(2,'0')+'</div><div class="cl">دقائق</div></div><div class="c2"><div class="cv">'+sc.toString().padStart(2,'0')+'</div><div class="cl">ثواني</div></div></div><div class="ctP"><div class="ctBar"><div class="ctFill" style="width:'+progress+'%"></div></div></div><div class="cs2"><div class="cst"><div class="csv t-s">$'+ct2.dailyProfit.toFixed(2)+'</div><div class="csl">الربح اليومي</div></div><div class="cst"><div class="csv" style="color:#4f6ef7">'+(ct2.rate*100).toFixed(1)+'%</div><div class="csl">النسبة</div></div><div class="cst"><div class="csv" style="color:#ffaa00">'+progress.toFixed(1)+'%</div><div class="csl">التقدم</div></div></div></div>'}
+ct.innerHTML=h;
+}
+
+/* DEPOSIT */
+function renderDNets(){var st=S.g('settings')||{},ms=st.depositMethods||[],ct=document.getElementById('dNets');if(!ct)return;var active=[];for(var i=0;i<ms.length;i++)if(ms[i].active)active.push({m:ms[i],idx:i});if(!active.length){ct.innerHTML='<div class="es" style="grid-column:1/-1">لا توجد طرق</div>';return}var h='';for(var i=0;i<active.length;i++)h+='<div class="ci" onclick="selDN('+active[i].idx+')"><div class="cn">'+active[i].m.icon+' '+active[i].m.name+'</div><div class="ck">'+active[i].m.network+'</div></div>';ct.innerHTML=h}
+var selDI=null;function selDN(i){selDI=i;var items=document.querySelectorAll('#dNets .ci');for(var j=0;j<items.length;j++)items[j].classList.toggle('sel',j===i);var st=S.g('settings')||{},m=st.depositMethods[i];if(!m)return;document.getElementById('dAddr').textContent=m.address;document.getElementById('dDet').style.display='block'}
+function cpy(){var a=document.getElementById('dAddr').textContent;if(navigator.clipboard){navigator.clipboard.writeText(a).then(function(){notify('تم النسخ','success')})}else{var ta=document.createElement('textarea');ta.value=a;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);notify('تم النسخ','success')}}
+function subDep(){var u=getCurr();if(!u)return;var txid=document.getElementById('dTXID').value.trim(),amt=parseFloat(document.getElementById('dAmt').value);if(!txid){notify('أدخل TXID','error');return}if(!amt||amt<1){notify('مبلغ غير صالح','error');return}var st=S.g('settings')||{},net=selDI!==null&&st.depositMethods&&st.depositMethods[selDI]?st.depositMethods[selDI].network:'',txs=S.g('transactions')||[];txs.push({id:'tx_'+Date.now(),uid:u.uid,type:'deposit',amount:amt,txid:txid,network:net,status:'pending',date:new Date().toISOString()});S.s('transactions',txs);var bp=st.depositBonus||0,ba=amt*(bp/100),mb=st.maxBonus||500;if(ba>0){var users=S.g('users')||[],idx=-1;for(var i=0;i<users.length;i++){if(users[i].uid===u.uid){idx=i;break}}if(idx!==-1){users[idx].balance+=amt+Math.min(ba,mb);users[idx].profit+=Math.min(ba,mb);S.s('users',users)}}notify('تم التقديم','success');document.getElementById('dTXID').value='';document.getElementById('dAmt').value='';document.getElementById('dDet').style.display='none';selDI=null}
+
+function renderWith(u){if(!u)return;var el=document.getElementById('wBal');if(el)el.value='$'+u.balance.toFixed(2)}
+function subWith(){var u=getCurr();if(!u)return;var net=document.getElementById('wNet').value,addr=document.getElementById('wAddr').value.trim(),amt=parseFloat(document.getElementById('wAmt').value);if(!net){notify('اختر الشبكة','error');return}if(!addr){notify('أدخل العنوان','error');return}if(!amt||amt<1){notify('مبلغ غير صالح','error');return}if(amt>u.balance){notify('رصيد غير كاف','error');return}var users=S.g('users')||[],idx=-1;for(var i=0;i<users.length;i++){if(users[i].uid===u.uid){idx=i;break}}if(idx===-1)return;users[idx].balance-=amt;S.s('users',users);var txs=S.g('transactions')||[];txs.push({id:'tx_'+Date.now(),uid:u.uid,type:'withdraw',amount:amt,network:net,address:addr,status:'pending',date:new Date().toISOString()});S.s('transactions',txs);notify('تم التقديم','success');document.getElementById('wAddr').value='';document.getElementById('wAmt').value=''}
+
+function subTkt(){var u=getCurr();if(!u)return;var sub=document.getElementById('tkSub').value.trim(),msg=document.getElementById('tkMsg').value.trim();if(!sub||!msg){notify('املأ الحقول','error');return}var tks=S.g('tickets')||[];tks.push({id:'tk_'+Date.now(),uid:u.uid,userName:u.name,subject:sub,message:msg,status:'open',replies:[],createdAt:new Date().toISOString()});S.s('tickets',tks);closeMo('tktMo');notify('تم الإنشاء','success');renderTkt(u);document.getElementById('tkSub').value='';document.getElementById('tkMsg').value=''}
+function renderTkt(u){if(!u)return;var tks=(S.g('tickets')||[]).filter(function(tk){return tk.uid===u.uid}),ct=document.getElementById('tList');if(!ct)return;if(!tks.length){ct.innerHTML='<li class="es">🎫<br>لا توجد تذاكر</li>';return}var h='';for(var i=0;i<tks.length;i++){var tk=tks[i];h+='<li class="df jb ac" style="padding:12px 0;border-bottom:1px solid #1a2744"><div><div class="fw">'+tk.subject+'</div><div class="t-m" style="font-size:.75rem">'+new Date(tk.createdAt).toLocaleDateString()+'</div></div><span class="bg bg-'+(tk.status==='open'?'s':'d')+'">'+(tk.status==='open'?'مفتوح':'مغلق')+'</span></li>'}ct.innerHTML=h}
+
+function renderTask(u){if(!u)return;var tasks=u.tasks||[],ct=document.getElementById('tskList');if(!ct)return;if(!tasks.length){ct.innerHTML='<div class="es">📋<br>لا توجد مهام</div>';return}var h='';for(var i=0;i<tasks.length;i++){var t2=tasks[i];h+='<div class="ctW"><div class="ctH"><div class="ctN">'+t2.title+'</div><span class="bg bg-'+(t2.status==='completed'?'s':'w')+'">'+(t2.status==='completed'?'مكتمل':'نشط')+'</span></div><p style="color:#8899bb;margin:6px 0">'+t2.description+'</p></div>'}ct.innerHTML=h}
+
+function hFile(inp){if(inp.files&&inp.files.length>0)document.getElementById('upF').textContent='✅ '+inp.files[0].name}
+function subVer(){var u=getCurr();if(!u)return;var idn=document.getElementById('idNum').value.trim(),idf=document.getElementById('idFull').value.trim(),f=document.getElementById('idF').files[0];if(!idn||!idf){notify('املأ الحقول','error');return}var vs=S.g('verifications')||[];vs.push({id:'vr_'+Date.now(),uid:u.uid,userName:u.name,idNumber:idn,idFullName:idf,fileName:f?f.name:'لم يرفع',status:'pending',createdAt:new Date().toISOString()});S.s('verifications',vs);var users=S.g('users')||[],idx=-1;for(var i=0;i<users.length;i++){if(users[i].uid===u.uid){idx=i;break}}if(idx!==-1){users[idx].verification='pending';S.s('users',users)}notify('تم الإرسال','success');document.getElementById('idNum').value='';document.getElementById('idFull').value='';document.getElementById('upF').textContent=''}
+
+/* ADMIN */
+function renderAU(){var users=S.g('users')||[];var el=document.getElementById('uT');if(el)el.textContent=users.length;var a=0,b=0,v=0;for(var i=0;i<users.length;i++){if(users[i].status==='active')a++;if(users[i].status==='banned')b++;if(users[i].verification==='verified')v++}var el2=document.getElementById('uA');if(el2)el2.textContent=a;var el3=document.getElementById('uB');if(el3)el3.textContent=b;var el4=document.getElementById('uV');if(el4)el4.textContent=v;var tb=document.getElementById('uTbl');if(!tb)return;if(!users.length){tb.innerHTML='<tr><td colspan="8" class="es">لا يوجد مستخدمين</td></tr>';return}var h='';for(var i=0;i<users.length;i++){var u=users[i],avH=u.avatar&&u.avatar.length>10?'<img src="'+u.avatar+'" style="width:32px;height:32px;border-radius:50%;object-fit:cover">':'<div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#4f6ef7,#8b5cf6);display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:.75rem">'+u.name.charAt(0).toUpperCase()+'</div>',rc=u.role==='superadmin'?'d':u.role==='admin'?'w':u.role==='moderator'?'i':'s',sc=u.status==='active'?'s':'d';h+='<tr><td><code style="font-size:.7rem">'+u.uid+'</code></td><td>'+avH+'</td><td>'+u.name+' '+(u.badge||'')+'</td><td style="max-width:120px;overflow:hidden;text-overflow:ellipsis">'+u.email+'</td><td class="fw">$'+u.balance.toFixed(2)+'</td><td><span class="bg bg-'+rc+'">'+u.role+'</span></td><td><span class="bg bg-'+sc+'">'+(u.status==='active'?'نشط':'محظور')+'</span></td><td><button class="btn bo bsm" onclick="viewU(\''+u.uid+'\')">👁️</button> <button class="btn bo bsm" onclick="editU(\''+u.uid+'\')">✏️</button> '+(u.status==='active'?'<button class="btn bd bsm" onclick="banU(\''+u.uid+'\')">🚫</button>':'<button class="btn bs bsm" onclick="unbanU(\''+u.uid+'\')">✅</button>')+(u.role!=='superadmin'?' <button class="btn bsm bw" style="background:#ffaa00;color:#000;border:none;border-radius:8px;padding:8px 16px;cursor:pointer" onclick="delU(\''+u.uid+'\')">🗑️</button>':'')+'</td></tr>'}tb.innerHTML=h}
+
+function filtU(){var s=(document.getElementById('uS').value||'').toLowerCase(),users=S.g('users')||[],f=[];for(var i=0;i<users.length;i++){var u=users[i];if((u.name||'').toLowerCase().indexOf(s)!==-1||(u.email||'').toLowerCase().indexOf(s)!==-1||(u.uid||'').toLowerCase().indexOf(s)!==-1)f.push(u)}var tb=document.getElementById('uTbl');if(!tb)return;var h='';for(var i=0;i<f.length;i++){var u=f[i],avH=u.avatar&&u.avatar.length>10?'<img src="'+u.avatar+'" style="width:32px;height:32px;border-radius:50%;object-fit:cover">':'<div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#4f6ef7,#8b5cf6);display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:.75rem">'+u.name.charAt(0).toUpperCase()+'</div>',rc=u.role==='superadmin'?'d':u.role==='admin'?'w':u.role==='moderator'?'i':'s',sc=u.status==='active'?'s':'d';h+='<tr><td><code style="font-size:.7rem">'+u.uid+'</code></td><td>'+avH+'</td><td>'+u.name+'</td><td>'+u.email+'</td><td class="fw">$'+u.balance.toFixed(2)+'</td><td><span class="bg bg-'+rc+'">'+u.role+'</span></td><td><span class="bg bg-'+sc+'">'+(u.status==='active'?'نشط':'محظور')+'</span></td><td><button class="btn bo bsm" onclick="viewU(\''+u.uid+'\')">👁️</button> <button class="btn bo bsm" onclick="editU(\''+u.uid+'\')">✏️</button> '+u.status==='active'?'<button class="btn bd bsm" onclick="banU(\''+u.uid+'\')">🚫</button>':'<button class="btn bs bsm" onclick="unbanU(\''+u.uid+'\')">✅</button>'+(u.role!=='superadmin'?' <button class="btn bsm bw" style="background:#ffaa00;color:#000;border:none;border-radius:8px;padding:8px 16px;cursor:pointer" onclick="delU(\''+u.uid+'\')">🗑️</button>':'')+'</td></tr>'}tb.innerHTML=h}
+
+function viewU(uid){var u=null,users=S.g('users')||[];for(var i=0;i<users.length;i++){if(users[i].uid===uid){u=users[i];break}}if(!u)return;var avH=u.avatar&&u.avatar.length>10?'<div class="udA"><img src="'+u.avatar+'" style="width:100%;height:100%;object-fit:cover"></div>':'<div class="udA" style="background:linear-gradient(135deg,#4f6ef7,#8b5cf6);display:flex;align-items:center;justify-content:center;font-size:1.8rem;color:#fff">'+u.name.charAt(0).toUpperCase()+'</div>';var h='<div style="text-align:center">'+avH+'</div><h3 style="text-align:center;margin-bottom:4px">'+u.name+' '+(u.badge||'')+'</h3><p style="text-align:center;color:#8899bb;font-size:.8rem;margin-bottom:14px">'+u.uid+'</p><div class="udG"><div><div class="udL">البريد</div><div class="udV">'+u.email+'</div></div><div><div class="udL">الدور</div><div class="udV"><span class="bg bg-'+(u.role==='superadmin'?'d':u.role==='admin'?'w':u.role==='moderator'?'i':'s')+'">'+u.role+'</span></div></div><div><div class="udL">الحالة</div><div class="udV">'+(u.status==='active'?'🟢 نشط':'🔴 محظور')+'</div></div><div><div class="udL">التوثيق</div><div class="udV">'+(u.verification==='verified'?'✅ موثق':u.verification==='pending'?'⏳ قيد':u.verification==='rejected'?'❌ مرفوض':'⚪ غير')+'</div></div><div><div class="udL">الرصيد</div><div class="udV t-s fw">$'+u.balance.toFixed(2)+'</div></div><div><div class="udL">الأرباح</div><div class="udV t-s fw">$'+u.profit.toFixed(2)+'</div></div><div><div class="udL">الربح اليومي</div><div class="udV fw">$'+(u.dailyProfit||0).toFixed(2)+'</div></div><div><div class="udL">اللقب</div><div class="udV">'+(u.title||'-')+'</div></div><div><div class="udL">العقود</div><div class="udV">'+((u.contracts||[]).length)+'</div></div><div><div class="udL">المهام</div><div class="udV">'+((u.tasks||[]).length)+'</div></div><div><div class="udL">التسجيل</div><div class="udV">'+(u.createdAt?new Date(u.createdAt).toLocaleString():'-')+'</div></div><div><div class="udL">الشارة</div><div class="udV" style="font-size:1.3rem">'+(u.badge||'-')+'</div></div></div><div class="mt2" style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn bo bsm" onclick="closeMo(\'detMo\');editU(\''+u.uid+'\')">✏️ تعديل</button>'+(u.status==='active'?'<button class="btn bd bsm" onclick="closeMo(\'detMo\');banU(\''+u.uid+'\')">🚫 حظر</button>':'<button class="btn bs bsm" onclick="closeMo(\'detMo\');unbanU(\''+u.uid+'\')">✅ إلغاء</button>')+'<button class="btn bsm" style="background:#ffaa00;color:#000;border:none;border-radius:8px;padding:8px 16px;cursor:pointer" onclick="closeMo(\'detMo\');chgBal(\''+u.uid+'\')">💰 شحن</button>'+(u.role!=='superadmin'?'<button class="btn bo bsm" onclick="closeMo(\'detMo\');delU(\''+u.uid+'\')">🗑️ حذف</button>':'')+'</div>';document.getElementById('detC').innerHTML=h;openMo('detMo')}
+
+var editUID=null;function editU(uid){editUID=uid;var u=null,users=S.g('users')||[];for(var i=0;i<users.length;i++){if(users[i].uid===uid){u=users[i];break}}if(!u)return;document.getElementById('eN').value=u.name;document.getElementById('eE').value=u.email;document.getElementById('eT').value=u.title||'';document.getElementById('eB').value=u.badge||'';document.getElementById('eBL').value=u.balance;document.getElementById('eP').value=u.profit;document.getElementById('eDP').value=u.dailyProfit||0;document.getElementById('eR').value=u.role;openMo('editMo')}
+
+function svEU(){var users=S.g('users')||[],idx=-1;for(var i=0;i<users.length;i++){if(users[i].uid===editUID){idx=i;break}}if(idx===-1)return;users[idx].name=document.getElementById('eN').value.trim()||users[idx].name;users[idx].email=document.getElementById('eE').value.trim()||users[idx].email;users[idx].title=document.getElementById('eT').value.trim();users[idx].badge=document.getElementById('eB').value.trim();users[idx].balance=parseFloat(document.getElementById('eBL').value)||0;users[idx].profit=parseFloat(document.getElementById('eP').value)||0;users[idx].dailyProfit=parseFloat(document.getElementById('eDP').value)||0;users[idx].role=document.getElementById('eR').value;S.s('users',users);closeMo('editMo');notify('تم التحديث','success');renderAU()}
+function banU(uid){var users=S.g('users')||[],idx=-1;for(var i=0;i<users.length;i++){if(users[i].uid===uid){idx=i;break}}if(idx===-1)return;users[idx].status='banned';S.s('users',users);notify('تم الحظر','success');renderAU()}
+function unbanU(uid){var users=S.g('users')||[],idx=-1;for(var i=0;i<users.length;i++){if(users[i].uid===uid){idx=i;break}}if(idx===-1)return;users[idx].status='active';S.s('users',users);notify('تم رفع الحظر','success');renderAU()}
+function delU(uid){if(!confirm('حذف المستخدم؟'))return;S.s('users',(S.g('users')||[]).filter(function(x){return x.uid!==uid}));notify('تم الحذف','success');renderAU()}
+function addUser(){var n=prompt('اسم المستخدم:');if(!n)return;var em=prompt('البريد:');if(!em)return;var pw=prompt('كلمة المرور:');if(!pw)return;var users=S.g('users')||[];for(var i=0;i<users.length;i++){if(users[i].email===em){notify('البريد مسجل','error');return}}var uid='MRX-'+(users.length+1).toString().padStart(6,'0');users.push({uid:uid,name:n,email:em,password:btoa(pw),role:'user',balance:0,profit:0,dailyProfit:0,status:'active',title:'مستخدم جديد',badge:'⭐',verification:'unverified',avatar:null,createdAt:new Date().toISOString(),contracts:[],tasks:[]});S.s('users',users);notify('تمت الإضافة','success');renderAU()}
+function chgBal(uid){var amt=prompt('المبلغ:');if(!amt||isNaN(amt))return;amt=parseFloat(amt);var users=S.g('users')||[],idx=-1;for(var i=0;i<users.length;i++){if(users[i].uid===uid){idx=i;break}}if(idx===-1)return;users[idx].balance+=amt;S.s('users',users);notify('تم شحن $'+amt.toFixed(2),'success');renderAU()}
+
+function renderAF(){var txs=S.g('transactions')||[],dT=0,wT=0;for(var i=0;i<txs.length;i++){if(txs[i].type==='deposit')dT+=txs[i].amount;if(txs[i].type==='withdraw')wT+=txs[i].amount}var el=document.getElementById('fD');if(el)el.textContent='$'+dT.toFixed(2);var el2=document.getElementById('fW');if(el2)el2.textContent='$'+wT.toFixed(2);var pend=[];for(var i=0;i<txs.length;i++)if(txs[i].status==='pending')pend.push(txs[i]);var tb=document.getElementById('pTbl');if(!tb)return;if(!pend.length){tb.innerHTML='<tr><td colspan="4" class="es">لا توجد معاملات</td></tr>';return}var h='';for(var i=0;i<pend.length;i++){var t=pend[i];h+='<tr><td><span class="bg bg-'+(t.type==='deposit'?'s':'w')+'">'+t.type+'</span></td><td><code>'+t.uid+'</code></td><td class="fw">$'+t.amount.toFixed(2)+'</td><td><button class="btn bs bsm" onclick="apprT(\''+t.id+'\')">✅</button> <button class="btn bd bsm" onclick="rejT(\''+t.id+'\')">❌</button></td></tr>'}tb.innerHTML=h}
+function apprT(id){var txs=S.g('transactions')||[],idx=-1;for(var i=0;i<txs.length;i++){if(txs[i].id===id){idx=i;break}}if(idx===-1)return;txs[idx].status='completed';S.s('transactions',txs);notify('تمت الموافقة','success');renderAF()}
+function rejT(id){var txs=S.g('transactions')||[],idx=-1;for(var i=0;i<txs.length;i++){if(txs[i].id===id){idx=i;break}}if(idx===-1)return;txs[idx].status='rejected';if(txs[idx].type==='withdraw'){var users=S.g('users')||[],ui=-1;for(var i=0;i<users.length;i++){if(users[i].uid===txs[idx].uid){ui=i;break}}if(ui!==-1){users[ui].balance+=txs[idx].amount;S.s('users',users)}}S.s('transactions',txs);notify('تم الرفض','success');renderAF()}
+function chUser(){var uid=document.getElementById('cU').value.trim(),amt=parseFloat(document.getElementById('cA').value),bp=parseFloat(document.getElementById('cB').value)||0,dp=parseFloat(document.getElementById('cD').value)||0,pp=parseFloat(document.getElementById('cP').value)||0;if(!uid||!amt||amt<=0){notify('مبلغ غير صالح','error');return}var users=S.g('users')||[],idx=-1;for(var i=0;i<users.length;i++){if(users[i].uid===uid){idx=i;break}}if(idx===-1){notify('غير موجود','error');return}var ba=amt*(bp/100),mb=(S.g('settings')||{}).maxBonus||500;users[idx].balance+=amt+Math.min(ba,mb);users[idx].profit+=Math.min(ba,mb);if(dp>0)users[idx].dailyProfit+=dp;if(pp>0)users[idx].dailyProfit+=amt*(pp/100);S.s('users',users);var txs=S.g('transactions')||[];txs.push({id:'tx_'+Date.now(),uid:uid,type:'charge',amount:amt+Math.min(ba,mb),status:'completed',date:new Date().toISOString()});S.s('transactions',txs);notify('تم الشحن','success');document.getElementById('cU').value='';document.getElementById('cA').value='';document.getElementById('cB').value='';document.getElementById('cD').value='';document.getElementById('cP').value=''}
+
+var editDMId=null;function openDM(id){editDMId=id||null;var st=S.g('settings')||{},ms=st.depositMethods||[],m=id?null:{};for(var i=0;i<ms.length;i++){if(ms[i].id===id){m=ms[i];break}}document.getElementById('dmT').textContent=id?'تعديل':'إضافة';document.getElementById('dmN').value=m.name||'';document.getElementById('dmK').value=m.network||'';document.getElementById('dmA').value=m.address||'';document.getElementById('dmI').value=m.icon||'';document.getElementById('dmG').classList.toggle('on',!id||m.active!==false);openMo('dmMo')}
+function svDM(){var st=S.g('settings')||{};if(!st.depositMethods)st.depositMethods=[];var n=document.getElementById('dmN').value.trim(),k=document.getElementById('dmK').value.trim(),a=document.getElementById('dmA').value.trim(),i=document.getElementById('dmI').value.trim()||'💰',ac=document.getElementById('dmG').classList.contains('on');if(!n||!k||!a){notify('املأ الحقول','error');return}if(editDMId){var idx=-1;for(var j=0;j<st.depositMethods.length;j++){if(st.depositMethods[j].id===editDMId){idx=j;break}}if(idx!==-1)st.depositMethods[idx]={id:editDMId,name:n,network:k,address:a,icon:i,active:ac}}else{st.depositMethods.push({id:'dm_'+Date.now(),name:n,network:k,address:a,icon:i,active:ac})}S.s('settings',st);closeMo('dmMo');notify('تم الحفظ','success');renderDM()}
+function togDM(id){var st=S.g('settings')||{},idx=-1;for(var i=0;i<st.depositMethods.length;i++){if(st.depositMethods[i].id===id){idx=i;break}}if(idx===-1)return;st.depositMethods[idx].active=!st.depositMethods[idx].active;S.s('settings',st);renderDM()}
+function delDM(id){if(!confirm('حذف؟'))return;var st=S.g('settings')||{};st.depositMethods=st.depositMethods.filter(function(m){return m.id!==id});S.s('settings',st);renderDM();renderDNets();notify('تم الحذف','success')}
+function renderDM(){var st=S.g('settings')||{},ms=st.depositMethods||[],tb=document.getElementById('dMTbl');if(!tb)return;if(!ms.length){tb.innerHTML='<tr><td colspan="4" class="es">لا توجد طرق</td></tr>';return}var h='';for(var i=0;i<ms.length;i++){var m=ms[i];h+='<tr><td style="font-weight:700">'+m.icon+' '+m.name+'</td><td><code>'+m.network+'</code></td><td><div class="tg '+(m.active?'on':'')+'" onclick="togDM(\''+m.id+'\')"></div></td><td><button class="btn bo bsm" onclick="openDM(\''+m.id+'\')">✏️</button> <button class="btn bd bsm" onclick="delDM(\''+m.id+'\')">🗑️</button></td></tr>'}tb.innerHTML=h}
+
+function renderAS(){var tks=S.g('tickets')||[],ct=document.getElementById('aTList');if(!ct)return;if(!tks.length){ct.innerHTML='<div class="es">لا توجد تذاكر</div>';return}var h='';for(var i=0;i<tks.length;i++){var tk=tks[i];h+='<div class="ctW" style="margin-bottom:10px"><div class="ctH"><div><div class="ctN">'+tk.subject+'</div><div class="t-m" style="font-size:.78rem">'+tk.userName+' • '+tk.uid+'</div></div><span class="bg bg-'+(tk.status==='open'?'s':'d')+'">'+(tk.status==='open'?'مفتوح':'مغلق')+'</span></div><p style="color:#8899bb;margin:6px 0">'+tk.message+'</p>'+(tk.status==='open'?'<div class="df" style="gap:6px"><button class="btn bp bsm" onclick="replyT(\''+tk.id+'\')">رد</button><button class="btn bs bsm" onclick="closeTk(\''+tk.id+'\')">إغلاق</button></div>':'')+'</div>'}ct.innerHTML=h}
+var replyTid=null;function replyT(id){replyTid=id;openMo('repMo')}
+function sndR(){var r=document.getElementById('tkR').value.trim();if(!r)return;var tks=S.g('tickets')||[],idx=-1;for(var i=0;i<tks.length;i++){if(tks[i].id===replyTid){idx=i;break}}if(idx===-1)return;if(!tks[idx].replies)tks[idx].replies=[];tks[idx].replies.push({from:'Admin',message:r,date:new Date().toISOString()});S.s('tickets',tks);closeMo('repMo');notify('تم الرد','success');renderAS();document.getElementById('tkR').value=''}
+function closeTk(id){var tks=S.g('tickets')||[],idx=-1;for(var i=0;i<tks.length;i++){if(tks[i].id===id){idx=i;break}}if(idx===-1)return;tks[idx].status='closed';S.s('tickets',tks);notify('تم الإغلاق','success');renderAS()}
+
+function renderAR(){var users=S.g('users')||[],tb=document.getElementById('rTbl');if(!tb)return;var h='';for(var i=0;i<users.length;i++){var u=users[i],rc=u.role==='superadmin'?'d':u.role==='admin'?'w':u.role==='moderator'?'i':'s';h+='<tr><td><code>'+u.uid+'</code></td><td>'+u.name+'</td><td><span class="bg bg-'+rc+'">'+u.role+'</span></td><td><select class="fi" style="width:auto;padding:6px 10px;font-size:.8rem" onchange="asgnRD(\''+u.uid+'\',this.value)"><option value="user"'+(u.role==='user'?' selected':'')+'>مستخدم</option><option value="moderator"'+(u.role==='moderator'?' selected':'')+'>مشرف</option><option value="admin"'+(u.role==='admin'?' selected':'')+'>مدير</option><option value="superadmin"'+(u.role==='superadmin'?' selected':'')+'>مدير عام</option></select></td></tr>'}tb.innerHTML=h}
+function asgnR(){var uid=document.getElementById('rU').value.trim(),role=document.getElementById('rS').value,users=S.g('users')||[],idx=-1;for(var i=0;i<users.length;i++){if(users[i].uid===uid){idx=i;break}}if(idx===-1){notify('غير موجود','error');return}users[idx].role=role;S.s('users',users);notify('تم التعيين','success');renderAR()}
+function asgnRD(uid,role){var users=S.g('users')||[],idx=-1;for(var i=0;i<users.length;i++){if(users[i].uid===uid){idx=i;break}}if(idx===-1)return;users[idx].role=role;S.s('users',users);notify('تم التعيين','success')}
+
+function renderAV(){var vs=S.g('verifications')||[],ct=document.getElementById('aVList');if(!ct)return;if(!vs.length){ct.innerHTML='<div class="es">لا توجد طلبات</div>';return}var pend=[],proc=[];for(var i=0;i<vs.length;i++){if(vs[i].status==='pending')pend.push(vs[i]);else proc.push(vs[i])}var h='';if(pend.length){for(var i=0;i<pend.length;i++){var v=pend[i];h+='<div class="ctW" style="margin-bottom:10px"><div class="ctH"><div><div class="ctN">'+v.userName+'</div><div class="t-m" style="font-size:.78rem">'+v.uid+' • '+v.idFullName+'</div></div><span class="bg bg-w">معلق</span></div><div class="g2" style="gap:6px;margin:10px 0"><div>رقم: <strong>'+v.idNumber+'</strong></div><div>الملف: <strong>'+v.fileName+'</strong></div></div><div class="df" style="gap:6px"><button class="btn bs bsm" onclick="apprV(\''+v.id+'\')">✅ موافقة</button><button class="btn bd bsm" onclick="rejV(\''+v.id+'\')">❌ رفض</button></div></div>'}}else{h+='<div class="es">لا توجد طلبات معلقة</div>'}if(proc.length){h+='<h4 style="margin:16px 0 10px;color:#556688">طلبات معالجة</h4>';for(var i=0;i<proc.length;i++){var v=proc[i];h+='<div class="ctW" style="margin-bottom:6px;opacity:.6"><div class="df jb ac"><span>'+v.userName+' - '+v.idNumber+'</span><span class="bg bg-'+(v.status==='approved'?'s':'d')+'">'+(v.status==='approved'?'موثق':'مرفوض')+'</span></div></div>'}}ct.innerHTML=h}
+function apprV(id){var vs=S.g('verifications')||[],idx=-1;for(var i=0;i<vs.length;i++){if(vs[i].id===id){idx=i;break}}if(idx===-1)return;vs[idx].status='approved';var users=S.g('users')||[],ui=-1;for(var i=0;i<users.length;i++){if(users[i].uid===vs[idx].uid){ui=i;break}}if(ui!==-1){users[ui].verification='verified';S.s('users',users)}S.s('verifications',vs);notify('تم التوثيق','success');renderAV()}
+function rejV(id){var vs=S.g('verifications')||[],idx=-1;for(var i=0;i<vs.length;i++){if(vs[i].id===id){idx=i;break}}if(idx===-1)return;vs[idx].status='rejected';var users=S.g('users')||[],ui=-1;for(var i=0;i<users.length;i++){if(users[i].uid===vs[idx].uid){ui=i;break}}if(ui!==-1){users[ui].verification='rejected';S.s('users',users)}S.s('verifications',vs);notify('تم الرفض','success');renderAV()}
+
+function addTsk(){var uid=document.getElementById('tU').value.trim(),title=document.getElementById('tT').value.trim(),desc=document.getElementById('tD').value.trim();if(!uid||!title){notify('املأ الحقول','error');return}var users=S.g('users')||[],idx=-1;for(var i=0;i<users.length;i++){if(users[i].uid===uid){idx=i;break}}if(idx===-1){notify('غير موجود','error');return}if(!users[idx].tasks)users[idx].tasks=[];users[idx].tasks.push({id:'t_'+Date.now(),title:title,description:desc||'-',status:'active',createdAt:new Date().toISOString()});S.s('users',users);notify('تمت الإضافة','success');document.getElementById('tU').value='';document.getElementById('tT').value='';document.getElementById('tD').value=''}
+
+function calcP(){var users=S.g('users')||[],now=Date.now(),lc=S.g('lastCalc')||0;if(now-lc<3600000)return;var ch=false;for(var u=0;u<users.length;u++){if(users[u].contracts){for(var c=0;c<users[u].contracts.length;c++){var ct=users[u].contracts[c];if(ct.active){var exp=ct.expiresAt?new Date(ct.expiresAt).getTime():0;if(exp<=now){users[u].balance+=ct.amount;users[u].contracts[c].active=false}else{users[u].balance+=ct.dailyProfit;users[u].profit+=ct.dailyProfit;ch=true}}}}}if(ch){S.s('users',users);S.s('lastCalc',now)}}
+
+function init(){
+if(!S.g('users')){
+S.s('users',[
+{uid:'MRX-000001',name:'Super Admin',email:'admin@mrx.com',password:btoa('admin123'),role:'superadmin',balance:0,profit:0,dailyProfit:0,status:'active',title:'المدير العام',badge:'👑',verification:'unverified',avatar:null,createdAt:new Date().toISOString(),contracts:[],tasks:[]},
+{uid:'MRX-000002',name:'Ahmed',email:'ahmed@test.com',password:btoa('123456'),role:'user',balance:1500,profit:250,dailyProfit:45,status:'active',title:'متداول',badge:'🏆',verification:'verified',avatar:null,createdAt:new Date().toISOString(),contracts:[{id:'ctr_demo',plan:'gold',amount:1000,rate:0.05,dailyProfit:50,active:true,createdAt:Date.now()-3600000*12,expiresAt:Date.now()+3600000*12,progress:0,risk:'high'}],tasks:[]}
+]);
+}
+if(!S.g('tickets'))S.s('tickets',[]);
+if(!S.g('transactions'))S.s('transactions',[]);
+if(!S.g('verifications'))S.s('verifications',[]);
+if(!S.g('settings')){S.s('settings',{minDeposit:10,maxDeposit:100000,dailyProfitRate:3,depositBonus:10,maxBonus:500,depositMethods:[{id:'dm1',name:'USDT BEP20',network:'BEP20',address:'0xaf5EE409B0B1f958C2d15190FF72411f982E1c9a',icon:'🟡',active:true},{id:'dm2',name:'USDT TRC20',network:'TRC20',address:'TMPNRgMzDccPc7DCYZJK5HF7BqmTKZHAZ1',icon:'🔴',active:true},{id:'dm3',name:'USDT SOL',network:'SOL',address:'FgYJpd7RHd7QhGPq4w7foniCiwYBXj7HaBwVpiYUvdyA',icon:'🟣',active:true}]})}
+if(!S.g('theme'))S.s('theme','dark');
+if(!S.g('lang'))S.s('lang','ar');
+togTheme();setLang(S.g('lang')||'ar');
+var cu=getCurr();
+if(cu)showApp(cu);else document.getElementById('authPage').style.display='flex';
+setTimeout(function(){document.getElementById('loading').classList.add('h')},800);
+calcP();setInterval(calcP,3600000);
+setInterval(function(){if(cPg==='inv'){var u=getCurr();if(u)renderCtr(u)}},1000);
+}
+
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
+else init();
+</script>
+</body>
+</html>
